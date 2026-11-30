@@ -9,7 +9,7 @@ Releases are automated by `.github/workflows/release.yml`. macOS builds are sign
 
 1. Merge feature and fix PRs to `main`. On every push, release-please updates one open PR titled `chore(release): X.Y.Z` with the version bump (`package.json`, `.release-please-manifest.json`) and `CHANGELOG.md`. `feat` bumps the minor version, `fix` the patch, `BREAKING CHANGE:` the major (minor while 0.x). To pick the version yourself, end the PR description with a `Release-As: X.Y.Z` line: it must be in the last block of footers (with `Co-Authored-By:`), with nothing after it, or release-please ignores it.
 2. Review the Release PR's changelog, then merge it (auto-merge once CI passes).
-3. The merge tags `vX.Y.Z` and creates the GitHub Release. The `Build (macOS)`, `Build (macOS Intel)`, `Build (Windows)` and `Build (Linux)` jobs then run `make make` and attach:
+3. The merge tags `vX.Y.Z` and creates the GitHub Release as a draft (`"draft": true`, with `"force-tag-creation": true` so the tag exists at once and release-please finds the previous release). The `Build (macOS)`, `Build (macOS Intel)`, `Build (Windows)` and `Build (Linux)` jobs then run `make make` and attach:
 
 | File | What |
 |---|---|
@@ -26,7 +26,8 @@ Releases are automated by `.github/workflows/release.yml`. macOS builds are sign
 The names carry no version, so `https://github.com/giocaizzi/shortty/releases/latest/download/<file>` always serves the newest release (the README download badges link there).
 
 4. With Windows signing set up, approve the two signing requests in SignPath while `Build (Windows)` waits (up to an hour each): first the app exe (`app-exe`), then the installer (`setup-exe`). See [Windows signing](#windows-signing).
-5. Check: `gh release view vX.Y.Z` lists these files; download one and launch it.
+5. Once every build job attached its files, `Publish the release` publishes the draft. Releases are immutable once published (repo setting): the tag and the assets can no longer change, so every asset goes on the draft first. If a build fails, the draft stays unpublished: re-run the failed jobs (`gh run rerun <run-id> --failed`), which re-attach and then publish.
+6. Check: `gh release view vX.Y.Z` lists these files and is not a draft; download one and launch it.
 
 ## Test installers without releasing
 
@@ -48,7 +49,7 @@ To check a downloaded installer by hand on Windows: file Properties → Digital 
 
 ## Rollback
 
-Delete the release and its tag: `gh release delete vX.Y.Z --cleanup-tag`. Then fix forward on `main`; release-please opens the next Release PR. If the manifest was bumped, the next release keeps counting from it (never reuse a version). Copies that already auto-updated keep it (update.electronjs.org only serves the latest release, so they move on with the next one); see [updates.md](updates.md).
+A draft that was never published (a build failed): delete it with `gh release delete vX.Y.Z --cleanup-tag`, or re-run the failed jobs. A published release is immutable: deleting it (`gh release delete vX.Y.Z --cleanup-tag`) never frees the tag name for reuse. Then fix forward on `main`; release-please opens the next Release PR. If the manifest was bumped, the next release keeps counting from it (never reuse a version). Copies that already auto-updated keep it (update.electronjs.org only serves the latest release, so they move on with the next one); see [updates.md](updates.md).
 
 ## What a human must provide
 
