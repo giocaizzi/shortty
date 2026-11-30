@@ -1,9 +1,11 @@
 name: Release
 
 # release-please keeps a Release PR open on main; merging it tags vX.Y.Z and
-# creates the GitHub Release. The build job then attaches the installers under
-# fixed names, so releases/latest/download/<name> always serves the newest one
-# (README download badges). Run it by hand (workflow_dispatch) to get the
+# creates the GitHub Release as a draft. The build job then attaches the
+# installers under fixed names and the publish job publishes the draft once
+# every build has attached its files (a published release is immutable), so
+# releases/latest/download/<name> always serves the newest one (README
+# download badges). Run it by hand (workflow_dispatch) to get the
 # installers as workflow artifacts without releasing.
 # Runbook: docs/runbooks/release.md
 
@@ -243,3 +245,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.tag }}
         run: gh release upload "$TAG" dist/* --clobber
+
+  publish:
+    name: Publish the release
+    needs: [release-please, build]
+    # Only when every build attached its installers; otherwise the draft stays
+    # unpublished (docs/runbooks/release.md, Rollback).
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false
