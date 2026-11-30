@@ -1,7 +1,7 @@
 {
   "name": "shortty",
   "productName": "Shortty",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A cross-platform keybinding discovery app styled as a Spotlight/Raycast-style floating launcher",
   "main": ".vite/build/index.cjs",
   "private": true,
@@ -73,8 +73,14 @@
     "tar": "^7.5.13",
     "tmp": "^0.2.5",
     "@tootallnate/once": "^3.0.1",
-    "@electron/packager": { "minimatch": "^11.0.1" },
-    "@electron/universal": { "minimatch": "^11.0.1" },
-    "@typescript-eslint/typescript-estree": { "minimatch": "^11.0.1" }
+    "@electron/packager": {
+      "minimatch": "^11.0.1"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.1"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.1"
+    }
   }
 }

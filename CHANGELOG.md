@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/giocaizzi/shortty/compare/v0.3.0...v0.3.1) (2026-11-30)
+
+
+### Fixed
+
+* **deps:** override nested minimatch copies to patched release ([#113](https://github.com/giocaizzi/shortty/issues/113)) ([2d834ff](https://github.com/giocaizzi/shortty/commit/2d834ffcd87e39e111df8fcfe5eddaf61875b7cb))
+
 ## [0.3.0](https://github.com/giocaizzi/shortty/compare/v0.2.1...v0.3.0) (2026-10-26)
 
 
